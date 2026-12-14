@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+  output = "../generated/client"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+model User {
+  id Int @id @default(autoincrement())
+  username String @unique
+  passwordHash String
+  role String
+  name String
+  email String? @unique
+  companyId Int?
+  company Company? @relation(fields: [companyId], references: [id])
+  profile CandidateProfile?
+  applications Application[]
+  postedJobs Job[] @relation("PostedJobs")
+  createdAt DateTime @default(now())
+}
+model CandidateProfile {
+  id Int @id @default(autoincrement())
+  userId Int @unique
+  user User @relation(fields: [userId], references: [id])
+  headline String @default("")
+  location String @default("")
+  mobileNumber String @default("")
+  yearsExperience Int @default(0)
+  skills String @default("")
+  education String @default("")
+  updatedAt DateTime @updatedAt
+}
+model Company {
+  id Int @id @default(autoincrement())
+  name String @unique
+  users User[]
+  jobs Job[]
+  createdAt DateTime @default(now())
+}
+model Job {
+  id Int @id @default(autoincrement())
+  title String
+  location String
+  type String
+  description String
+  status String @default("OPEN")
+  minYearsExperience Int @default(0)
+  requiredSkills String @default("")
+  requiredEducation String @default("")
+  companyId Int
+  company Company @relation(fields: [companyId], references: [id])
+  postedById Int?
+  postedBy User? @relation("PostedJobs", fields: [postedById], references: [id])
+  applications Application[]
+  createdAt DateTime @default(now())
+}
+model Application {
+  id Int @id @default(autoincrement())
+  applicantName String
+  email String
+  status String @default("SUBMITTED")
+  jobId Int
+  job Job @relation(fields: [jobId], references: [id])
+  candidateId Int?
+  candidate User? @relation(fields: [candidateId], references: [id])
+  createdAt DateTime @default(now())
+  @@unique([email, jobId])
+  @@unique([candidateId, jobId])
+}
